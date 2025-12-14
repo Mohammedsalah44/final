@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination System - by Mohamed Salah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --success-color: #10b981;
+            --success-bg: #d1fae5;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --highlight-bg: #fef08a;
+            --explanation-bg: #FFF9E6;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .heart {
+            color: #ff4757;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        main {
+            flex: 1;
+            padding: 40px 0;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lecture-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .lecture-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .lecture-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lecture-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .lecture-card p {
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        .lecture-card .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .lecture-card .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 10px;
+            background-color: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 1s linear;
+        }
+
+        .questions-container {
+            margin-bottom: 100px;
+        }
+
+        .question-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .difficulty {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .easy {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .medium {
+            background-color: #fed7aa;
+            color: #92400e;
+        }
+
+        .hard {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .choices {
+            margin-top: 15px;
+        }
+
+        .choice {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            transition: background-color 0.3s;
+        }
+
+        .choice:hover {
+            background-color: var(--primary-light);
+        }
+
+        .choice input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .fixed-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 15px 0;
+            box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .results-container {
+            margin-bottom: 100px;
+        }
+
+        .score-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .message {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .result-question {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .result-question p {
+            margin-bottom: 15px;
+        }
+
+        .keyword {
+            background-color: var(--highlight-bg);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .correct-answer {
+            background-color: var(--success-bg);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .wrong-answer {
+            border: 2px solid var(--danger-color);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .explanation {
+            background-color: var(--explanation-bg);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            text-align: right;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .lecture-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .timer-container {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .progress-bar {
+                width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Examination System - by Mohamed Salah</h1>
+            <div class="subtitle">
+                صلّ على النبي ﷺ <span class="heart">❤️</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="lecture-cards" id="lectureCards">
+                <!-- Lecture cards will be generated here -->
+            </div>
+        </div>
+
+        <!-- Exam Page -->
+        <div id="examPage" class="page">
+            <div class="exam-header">
+                <h2 id="examTitle"></h2>
+                <div class="timer-container">
+                    <div class="timer" id="timer">15:00</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="questions-container" id="questionsContainer">
+                <!-- Questions will be generated here -->
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="resultsPage" class="page">
+            <div class="results-container">
+                <div class="score-card">
+                    <h2>Your Results</h2>
+                    <div class="score" id="score"></div>
+                    <div class="message" id="message"></div>
+                </div>
+                <div id="resultQuestions">
+                    <!-- Result questions will be generated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="fixed-buttons" id="fixedButtons">
+        <!-- Buttons will be generated here -->
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Developed by Mohamed Salah</p>
+        </div>
+    </footer>
+
+    <script>
+        // Exam data from Phase A
+        const examData = {
+            'Comprehensive Nursing Procedures Quiz': {
+                'questions': [
+                    {
+                        'question': 'What is the single most important procedure for preventing the transmission of diseases and infection?',
+                        'choices': ['A. Wearing sterile gloves', 'B. Hand hygiene', 'C. Isolating patients', 'D. Sterilizing equipment'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... النظافة الصحية لليدين هي الإجراء الأهم للوقاية من انتقال العدوى والأمراض في المنشآت الصحية.',
+                        'keywords': ['hand hygiene', 'infection control', 'disease prevention', 'hand washing']
+                    },
+                    {
+                        'question': 'Which of the following is NOT one of the "5 Moments for Hand Hygiene"?',
+                        'choices': ['A. Before touching a patient', 'B. After touching a patient', 'C. Before reading the patient\'s file', 'D. After touching patient surroundings'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... "5 Moments for Hand Hygiene" تشمل: قبل لمس المريض، قبل إجراء نظيف، بعد تعرض لسائل جسدي، بعد لمس المريض، وبعد لمس محيط المريض. قراءة ملف المريض ليست من هذه اللحظات.',
+                        'keywords': ['hand hygiene', '5 moments', 'infection control', 'patient care']
+                    },
+                    {
+                        'question': 'What is the recommended duration for a Routine Hand Wash using water and soap?',
+                        'choices': ['A. 10-15 seconds', 'B. 30-60 seconds', 'C. 2 minutes', 'D. 3-5 minutes'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المدة الموصى بها لغسل اليدين الروتيني بالماء والصابون هي 30-60 ثانية لضمان التنظيف الفعال.',
+                        'keywords': ['hand washing', 'duration', 'soap and water', 'routine hand wash']
+                    },
+                    {
+                        'question': 'When should you use soap and water instead of an alcohol-based hand rub?',
+                        'choices': ['A. Before performing a clean procedure', 'B. When hands are visibly dirty or soiled', 'C. After touching the patient\'s bed', 'D. Before measuring vital signs'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... يجب استخدام الماء والصابون عندما تكون اليدين متسختين بشكل واضح أو ملوثة، لأن المطهرات الكحولية لا تعمل بشكل فعال على الأوساخ المرئية.',
+                        'keywords': ['soap and water', 'alcohol-based hand rub', 'visibly dirty', 'hand hygiene']
+                    },
+                    {
+                        'question': 'What is the required duration for Surgical Hand Antisepsis?',
+                        'choices': ['A. 1 minute', 'B. 2 minutes', 'C. 3 to 5 minutes', 'D. 10 minutes'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المدة المطلوبة للتطهير الجراحي لليدين هي 3-5 دقائق باستخدام مطهر جراحي مناسب.',
+                        'keywords': ['surgical hand antisepsis', 'duration', 'surgical scrub', 'hand hygiene']
+                    },
+                    {
+                        'question': 'During a routine hand wash, what is the correct direction for rinsing hands?',
+                        'choices': ['A. From fingertips to wrist', 'B. From wrist to fingertips', 'C. In a circular motion only', 'D. It does not matter'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... أثناء غسل اليدين الروتيني، يجب شطف اليدين من أطراف الأصابع إلى المعصم لضمان إزالة الملوثات بعيداً عن اليدين النظيفة.',
+                        'keywords': ['hand washing', 'rinsing', 'fingertips to wrist', 'technique']
+                    },
+                    {
+                        'question': 'Which area of the hands is often missed and requires special attention during hand washing?',
+                        'choices': ['A. The palms', 'B. Between fingers and thumbs', 'C. The back of the hand', 'D. The wrist only'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المناطق بين الأصابع والإبهام غالباً ما يتم إهمالها أثناء غسل اليدين وتتطلب اهتماماً خاصاً لضمان التنظيف الكامل.',
+                        'keywords': ['hand washing', 'missed areas', 'between fingers', 'thumbs']
+                    },
+                    {
+                        'question': 'Alcohol-based hand rub is effective for:',
+                        'choices': ['A. Removing visible dirt', 'B. Killing spores (like C. diff)', 'C. Routine antisepsis when hands are not visibly soiled', 'D. Sterilizing instruments'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المطهرات الكحولية فعالة للتطهير الروتيني عندما لا تكون اليدين متسخة بشكل واضح، لكنها لا تزيل الأوساخ المرئية ولا تقتل البواغ مثل C. diff.',
+                        'keywords': ['alcohol-based hand rub', 'effectiveness', 'antisepsis', 'limitations']
+                    },
+                    {
+                        'question': 'Before starting the hand washing procedure, the nurse must:',
+                        'choices': ['A. Apply lotion', 'B. Remove all jewelry and watches', 'C. Wear sterile gloves', 'D. Put on a gown'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... قبل بدء إجراء غسل اليدين، يجب على الممرضة إزالة جميع المجوهرات والساعات لأنها تعيق التنظيف الفعال وتكون مصدراً للملوثات.',
+                        'keywords': ['hand washing', 'jewelry removal', 'preparation', 'nursing procedure']
+                    },
+                    {
+                        'question': 'What is the correct action to turn off the tap after hand washing if it is not hands-free?',
+                        'choices': ['A. Use your bare hand', 'B. Use a wet paper towel', 'C. Use a clean dry paper towel or your elbow', 'D. Ask a colleague to do it'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... لإغلاق الصنبور بعد غسل اليدين إذا لم يكن يعمل بدون لمس، يجب استخدام منشفة ورقية جافة ونظيفة أو المرفق لتجنب إعادة تلويث اليدين النظيفة.',
+                        'keywords': ['hand washing', 'tap', 'contamination prevention', 'paper towel']
+                    },
+                    {
+                        'question': 'What is the normal range for oral body temperature?',
+                        'choices': ['A. 35.5 - 36.5 °C', 'B. 36.5 - 37.5 °C', 'C. 37.5 - 38.5 °C', 'D. 38.0 - 39.0 °C'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المعدل الطبيعي لدرجة حرارة الجسم عن طريق الفم هو 36.5 - 37.5 درجة مئوية.',
+                        'keywords': ['oral temperature', 'normal range', 'vital signs', 'body temperature']
+                    },
+                    {
+                        'question': 'How long should you wait to measure oral temperature if the patient has just smoked or drunk hot/cold fluids?',
+                        'choices': ['A. 5 minutes', 'B. 10 minutes', 'C. 15-20 minutes', 'D. No wait needed'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... يجب الانتظار 15-20 دقيقة بعد تدخين المريض أو شرب سوائل ساخنة/باردة قبل قياس درجة حرارة الفم للحصول على قراءة دقيقة.',
+                        'keywords': ['oral temperature', 'smoking', 'hot/cold fluids', 'waiting time']
+                    },
+                    {
+                        'question': 'Which of the following is a contraindication for taking a Rectal Temperature?',
+                        'choices': ['A. Unconscious patient', 'B. Infants', 'C. Patient with diarrhea or rectal surgery', 'D. Patient with dyspnea'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... مريض بالإسهال أو خضع لجراحة شرجية هو موانع لقياس درجة الحرارة الشرجية لأنه قد يسبب أذى أو عدم راحة للمريض.',
+                        'keywords': ['rectal temperature', 'contraindications', 'diarrhea', 'rectal surgery']
+                    },
+                    {
+                        'question': 'What is the most common site for measuring the pulse in routine adult assessment?',
+                        'choices': ['A. Carotid', 'B. Brachial', 'C. Radial', 'D. Femoral'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الشريان الكعبري هو الموقع الأكثر شيوعاً لقياس النبض في التقييم الروتيني للبالغين لأنه سهل الوصول إليه وتقييمه.',
+                        'keywords': ['pulse measurement', 'radial artery', 'vital signs', 'adult assessment']
+                    },
+                    {
+                        'question': 'A pulse rate greater than 100 beats per minute is termed:',
+                        'choices': ['A. Bradycardia', 'B. Tachycardia', 'C. Arrhythmia', 'D. Eupnea'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... تسرع القلب هو مصطلح يصف معدل نبض أكبر من 100 نبضة في الدقيقة.',
+                        'keywords': ['tachycardia', 'pulse rate', 'heart rate', 'vital signs']
+                    },
+                    {
+                        'question': 'What is the normal respiratory rate range for an adult?',
+                        'choices': ['A. 10-14 breaths/min', 'B. 16-24 breaths/min', 'C. 25-30 breaths/min', 'D. 30-40 breaths/min'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... المعدل الطبيعي لمعدل التنفس لدى البالغين هو 16-24 نفساً في الدقيقة.',
+                        'keywords': ['respiratory rate', 'normal range', 'vital signs', 'adult']
+                    },
+                    {
+                        'question': 'The term "Dyspnea" refers to:',
+                        'choices': ['A. Normal breathing', 'B. Absence of breathing', 'C. Difficult or labored breathing', 'D. Fast breathing'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... ضيق النفس هو مصطلح يصف التنفس الصعب أو المتعب.',
+                        'keywords': ['dyspnea', 'breathing difficulty', 'respiratory', 'medical terminology']
+                    },
+                    {
+                        'question': 'When measuring blood pressure, where should the stethoscope diaphragm be placed?',
+                        'choices': ['A. Over the Radial artery', 'B. Over the Brachial artery', 'C. Under the cuff entirely', 'D. Over the Carotid artery'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عند قياس ضغط الدم، يجب وضع غشاء السماعة الطبية فوق الشريان العضدي للحصول على قراءة دقيقة.',
+                        'keywords': ['blood pressure measurement', 'stethoscope placement', 'brachial artery', 'technique']
+                    },
+                    {
+                        'question': 'Orthostatic hypotension is defined as:',
+                        'choices': ['A. High blood pressure when sitting', 'B. A drop in blood pressure when moving from a lying to a standing position', 'C. High blood pressure during sleep', 'D. Irregular blood pressure readings'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... انخفاض ضغط الدم الانتصابي هو انخفاض في ضغط الدم عند التحرك من وضع الاستلقاء إلى الوقوف.',
+                        'keywords': ['orthostatic hypotension', 'blood pressure', 'position change', 'medical condition']
+                    },
+                    {
+                        'question': 'If a blood pressure cuff is too narrow (tight) for the patient\'s arm, the reading will likely be:',
+                        'choices': ['A. Falsely low', 'B. Falsely high', 'C. Accurate', 'D. Unaffected'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إذا كان كفة ضغط الدم ضيقة جداً لذراع المريض، فمن المرجح أن تكون القراءة أعلى من الواقع (مزيفة عالية).',
+                        'keywords': ['blood pressure cuff', 'cuff size', 'reading accuracy', 'equipment']
+                    },
+                    {
+                        'question': 'Where is the Apical pulse located?',
+                        'choices': ['A. At the wrist', 'B. In the neck', 'C. At the 5th intercostal space, mid-clavicular line', 'D. Behind the knee'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... يقع النبض القمي في الفراغ بين الضلع الخامس على الخط الترقوي الأوسط، وهو مكان أفضل لسماع صوت القلب مباشرة.',
+                        'keywords': ['apical pulse', 'location', 'heart sounds', 'anatomy']
+                    },
+                    {
+                        'question': 'Which rectal insertion depth is correct for an adult patient?',
+                        'choices': ['A. 1 cm', 'B. 2-3 cm', 'C. 5-6 cm', 'D. 10 cm'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عمق الإدخال الصحيح لقياس درجة الحرارة الشرجية لدى مريض بالغ هو 2-3 سم.',
+                        'keywords': ['rectal temperature', 'insertion depth', 'adult', 'measurement technique']
+                    },
+                    {
+                        'question': 'Hypothermia is defined as a body temperature less than:',
+                        'choices': ['A. 36.5 °C', 'B. 37.5 °C', 'C. 38.5 °C', 'D. 35.0 °C'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... انخفاض حرارة الجسم هو درجة حرارة أقل من 35.0 درجة مئوية.',
+                        'keywords': ['hypothermia', 'body temperature', 'definition', 'medical condition']
+                    },
+                    {
+                        'question': 'Which position is best for a patient experiencing Orthopnea?',
+                        'choices': ['A. Supine', 'B. Prone', 'C. High Fowler\'s (Sitting)', 'D. Trendelenburg'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... وضع فولر العالي (الجلوس) هو الأفضل للمريض الذي يعاني من ضيق النفس الانتصابي لأنه يسهل التنفس عن طريق تقليل الضغط على الحجاب الحاجز.',
+                        'keywords': ['orthopnea', 'patient positioning', 'high fowler\'s', 'breathing difficulty']
+                    },
+                    {
+                        'question': 'Which of the following is NOT one of the "10 Rights" of medication administration?',
+                        'choices': ['A. Right Medication', 'B. Right Patient', 'C. Right Doctor', 'D. Right Dose'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... "الطبيب الصحيح" ليس من "الحقوق العشرة" لإدارة الأدوية. الحقوق العشرة تشمل: الدواء الصحيح، المريض الصحيح، الجرعة الصحيحة، الطريق الصحيح، الوقت الصحيح، التوثيق الصحيح، الإجراء الصحيح، المعلومات الصحيحة، الرفض الصحيح، والاستجابة الصحيحة.',
+                        'keywords': ['medication administration', '10 rights', 'patient safety', 'nursing']
+                    },
+                    {
+                        'question': 'What is the correct needle insertion angle for an Intramuscular (IM) injection?',
+                        'choices': ['A. 15 degrees', 'B. 30 degrees', 'C. 45 degrees', 'D. 90 degrees'],
+                        'correct_answer': 'D',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... زاوية إدخال الإبرة الصحيحة للحقن العضلي هي 90 درجة لضمان وصول الدواء إلى العضلة بعمق كافٍ.',
+                        'keywords': ['intramuscular injection', 'needle angle', 'injection technique', 'medication administration']
+                    },
+                    {
+                        'question': 'What is the correct needle insertion angle for a Subcutaneous (SC) injection in a normal-weight adult?',
+                        'choices': ['A. 10-15 degrees', 'B. 45-90 degrees', 'C. 90 degrees only', 'D. 15-30 degrees'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... زاوية إدخال الإبرة الصحيحة للحقن تحت الجلد في بالغ طبيعي الوزن هي 45-90 درجة لضمان وصول الدواء إلى النسيج تحت الجلدي.',
+                        'keywords': ['subcutaneous injection', 'needle angle', 'injection technique', 'medication administration']
+                    },
+                    {
+                        'question': 'Which route is used for Tuberculin screening and allergy testing?',
+                        'choices': ['A. Intramuscular (IM)', 'B. Subcutaneous (SC)', 'C. Intradermal (ID)', 'D. Intravenous (IV)'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الطريق الجلدي هو المستخدم لفحص السل واختبارات الحساسية لأنه يسمح بتفاعل موضعي يمكن تقييمه.',
+                        'keywords': ['tuberculin screening', 'allergy testing', 'intradermal injection', 'diagnostic tests']
+                    },
+                    {
+                        'question': 'What is the correct angle for Intradermal (ID) injection?',
+                        'choices': ['A. 5-15 degrees', 'B. 45 degrees', 'C. 90 degrees', 'D. 30 degrees'],
+                        'correct_answer': 'A',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الزاوية الصحيحة للحقن الجلدي هي 5-15 درجة لضمان وصول الدواء إلى الطبقة الجلدية فقط.',
+                        'keywords': ['intradermal injection', 'needle angle', 'injection technique', 'medication administration']
+                    },
+                    {
+                        'question': 'Which muscle site is located by finding the acromion process and measuring 3 fingerbreadths down?',
+                        'choices': ['A. Vastus lateralis', 'B. Deltoid', 'C. Ventrogluteal', 'D. Dorsogluteal'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... موقع عضلة الدالية يتم تحديده عن طريق إيجاد عملية الأخرم وقياس 3 أصابع للأسفل.',
+                        'keywords': ['deltoid muscle', 'injection site', 'anatomical landmarks', 'intramuscular injection']
+                    },
+                    {
+                        'question': 'The Vastus Lateralis muscle is the preferred injection site for:',
+                        'choices': ['A. Adults only', 'B. Infants and children', 'C. Elderly only', 'D. Allergy testing'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عضلة الفخذ الوحشية هي موقع الحقن المفضل للرضع والأطفال لأنها كبيرة ومتطورة وتقلل من خطر إصابة الأعصاب والأوعية الدموية.',
+                        'keywords': ['vastus lateralis', 'injection site', 'infants', 'children', 'intramuscular injection']
+                    },
+                    {
+                        'question': 'When administering a sublingual medication, where should the tablet be placed?',
+                        'choices': ['A. Between the cheek and gum', 'B. Under the tongue', 'C. On top of the tongue', 'D. Swallowed with water'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Easy',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عند إعطاء الدواء تحت اللسان، يجب وضع القرص تحت اللسان للامتصاص السريع عبر الأوعية الدموية الغنية في تلك المنطقة.',
+                        'keywords': ['sublingual medication', 'administration route', 'absorption', 'medication administration']
+                    },
+                    {
+                        'question': 'What is the maximum volume of medication typically administered in the Deltoid muscle?',
+                        'choices': ['A. 0.5 ml', 'B. 1-2 ml', 'C. 3-5 ml', 'D. 10 ml'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... الحد الأقصى لحجم الدواء الذي يتم إعطاؤه عادة في عضلة الدالية هو 1-2 مل بسبب حجم العضلة المحدود.',
+                        'keywords': ['deltoid muscle', 'injection volume', 'medication administration', 'intramuscular injection']
+                    },
+                    {
+                        'question': 'Before injecting an IM medication, why do you aspirate (pull back the plunger)?',
+                        'choices': ['A. To check for air bubbles', 'B. To ensure the needle is not in a blood vessel', 'C. To increase pressure', 'D. To reduce pain'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... قبل حقن الدواء العضلي، يتم سحب المكبس للتأكد من أن الإبرة ليست في وعاء دموي لتجنب حقن الدواء في الوريد.',
+                        'keywords': ['aspiration', 'intramuscular injection', 'blood vessel', 'medication safety']
+                    },
+                    {
+                        'question': 'When applying a tourniquet for IV insertion, where should it be placed?',
+                        'choices': ['A. Directly over the vein', 'B. 4-6 inches (10-15 cm) above the insertion site', 'C. 1 inch above the insertion site', 'D. Below the insertion site'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... عند تطبيق رباط لإدخال الوريد، يجب وضعه على بعد 4-6 بوصات (10-15 سم) فوق موقع الإدخال لتمدد الوريد وتسهيل الإدخال.',
+                        'keywords': ['tourniquet', 'IV insertion', 'vein', 'medication administration']
+                    },
+                    {
+                        'question': 'The correct cleaning motion for an injection site is:',
+                        'choices': ['A. Back and forth', 'B. Circular motion from inner to outer', 'C. Circular motion from outer to inner', 'D. Up and down vigorously'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... حركة التنظيف الصحيحة لموقع الحقن هي حركة دائرية من الخارج إلى الداخل لتقليل نقل الملوثات إلى المنطقة المركزية التي سيتم فيها إدخال الإبرة.',
+                        'keywords': ['injection site', 'cleaning technique', 'circular motion', 'infection control']
+                    },
+                    {
+                        'question': 'What is the standard insertion angle for starting a peripheral IV cannula?',
+                        'choices': ['A. 90 degrees', 'B. 45 degrees', 'C. 30 degrees', 'D. 5-10 degrees'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... زاوية الإدخال القياسية لبدء قسطرة وريدية طرفية هي 30 درجة لضمان إدخال ناجح للقسطرة في الوريد.',
+                        'keywords': ['IV cannula', 'insertion angle', 'peripheral IV', 'medication administration']
+                    },
+                    {
+                        'question': 'Which of the following indicates "Phlebitis" at an IV site?',
+                        'choices': ['A. Coolness and pallor', 'B. Redness, warmth, and tenderness along the vein', 'C. Bleeding around the catheter', 'D. Numbness'],
+                        'correct_answer': 'B',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... التهاب الوريد في موقع الوريد يتميز بالاحمرار والدفء والألم على طول الوريد.',
+                        'keywords': ['phlebitis', 'IV complication', 'inflammation', 'intravenous therapy']
+                    },
+                    {
+                        'question': 'If blood returns in the syringe during aspiration for an IM injection, what should you do?',
+                        'choices': ['A. Inject the medication slowly', 'B. Inject quickly', 'C. Withdraw the needle, discard it, and prepare a new dose', 'D. Move the needle slightly and inject'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Hard',
+                        'explanation': '💡 تعالى نفهمها ببساطة... إذا عاد الدم إلى المحقنة أثناء السحب للحقن العضلي، يجب سحب الإبرة والتخلص منها وإعداد جرعة جديدة لأن هذا يعني أن الإبرة في وعاء دموي.',
+                        'keywords': ['aspiration', 'intramuscular injection', 'blood vessel', 'medication safety']
+                    },
+                    {
+                        'question': 'For a "Buccal" administration, the medication is placed:',
+                        'choices': ['A. Under the tongue', 'B. In the rectum', 'C. Against the mucous membrane of the cheek', 'D. On the skin'],
+                        'correct_answer': 'C',
+                        'difficulty': 'Medium',
+                        'explanation': '💡 تعالى نفهمها ببساطة... للإعطاء الخدي، يتم وضع الدواء ضد الغشاء المخاطي للخد للامتصاص.',
+                        'keywords': ['buccal administration', 'medication route', 'mucous membrane', 'cheek absorption']
+                    }
+                ]
+            }
+        };
+
+        // Application state
+        let currentLecture = null;
+        let currentQuestions = [];
+        let userAnswers = {};
+        let timerInterval = null;
+        let timeRemaining = 0;
+
+        // DOM elements
+        const homePage = document.getElementById('homePage');
+        const examPage = document.getElementById('examPage');
+        const resultsPage = document.getElementById('resultsPage');
+        const lectureCards = document.getElementById('lectureCards');
+        const examTitle = document.getElementById('examTitle');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const timer = document.getElementById('timer');
+        const progress = document.getElementById('progress');
+        const fixedButtons = document.getElementById('fixedButtons');
+        const score = document.getElementById('score');
+        const message = document.getElementById('message');
+        const resultQuestions = document.getElementById('resultQuestions');
+
+        // Initialize the application
+        function init() {
+            renderLectureCards();
+            showPage('homePage');
+        }
+
+        // Render lecture cards on the home page
+        function renderLectureCards() {
+            lectureCards.innerHTML = '';
+            
+            for (const lectureName in examData) {
+                const lecture = examData[lectureName];
+                const card = document.createElement('div');
+                card.className = 'lecture-card';
+                
+                const questionCount = lecture.questions.length;
+                const easyCount = lecture.questions.filter(q => q.difficulty === 'Easy').length;
+                const mediumCount = lecture.questions.filter(q => q.difficulty === 'Medium').length;
+                const hardCount = lecture.questions.filter(q => q.difficulty === 'Hard').length;
+                
+                card.innerHTML = `
+                    <h3>${lectureName}</h3>
+                    <p>Total Questions: ${questionCount}</p>
+                    <p>🟢 Easy: ${easyCount} | 🟡 Medium: ${mediumCount} | 🔴 Hard: ${hardCount}</p>
+                    <button class="btn" onclick="startExam('${lectureName}')">Start Exam</button>
+                `;
+                
+                lectureCards.appendChild(card);
+            }
+        }
+
+        // Start an exam for a specific lecture
+        function startExam(lectureName) {
+            currentLecture = lectureName;
+            currentQuestions = examData[lectureName].questions;
+            userAnswers = {};
+            
+            // Set up timer (1 minute per question)
+            timeRemaining = currentQuestions.length * 60;
+            
+            // Render exam page
+            renderExamPage();
+            showPage('examPage');
+            startTimer();
+        }
+
+        // Render the exam page
+        function renderExamPage() {
+            examTitle.textContent = currentLecture;
+            questionsContainer.innerHTML = '';
+            
+            currentQuestions.forEach((question, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                
+                const difficultyClass = question.difficulty.toLowerCase();
+                const difficultyIcon = question.difficulty === 'Easy' ? '🟢' : 
+                                       question.difficulty === 'Medium' ? '🟡' : '🔴';
+                
+                questionCard.innerHTML = `
+                    <div class="question-header">
+                        <h3>Question ${index + 1}</h3>
+                        <span class="difficulty ${difficultyClass}">${difficultyIcon} ${question.difficulty}</span>
+                    </div>
+                    <p>${question.question}</p>
+                    <div class="choices">
+                        ${question.choices.map(choice => `
+                            <label class="choice">
+                                <input type="radio" name="question${index}" value="${choice.charAt(0)}">
+                                <span>${choice}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionCard);
+            });
+            
+            // Render buttons
+            fixedButtons.innerHTML = `
+                <button class="btn btn-primary" onclick="finishExam()">Finish Exam</button>
+                <button class="btn btn-secondary" onclick="backToHome()">Back to Main Menu</button>
+            `;
+        }
+
+        // Start the timer
+        function startTimer() {
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        // Update the timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const totalTime = currentQuestions.length * 60;
+            const percentage = (timeRemaining / totalTime) * 100;
+            progress.style.width = `${percentage}%`;
+        }
+
+        // Finish the exam
+        function finishExam() {
+            clearInterval(timerInterval);
+            
+            // Collect user answers
+            currentQuestions.forEach((question, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                userAnswers[index] = selectedOption ? selectedOption.value : null;
+            });
+            
+            // Calculate score
+            let correctCount = 0;
+            currentQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct_answer) {
+                    correctCount++;
+                }
+            });
+            
+            const percentage = Math.round((correctCount / currentQuestions.length) * 100);
+            
+            // Render results page
+            renderResultsPage(correctCount, percentage);
+            showPage('resultsPage');
+        }
+
+        // Render the results page
+        function renderResultsPage(correctCount, percentage) {
+            score.textContent = `Your Score: ${correctCount}/${currentQuestions.length} – ${percentage}%`;
+            
+            // Set motivational message based on performance
+            let motivationalMessage = '';
+            if (percentage >= 90) {
+                motivationalMessage = 'Excellent work! You have mastered this material! 🌟';
+            } else if (percentage >= 80) {
+                motivationalMessage = 'Great job! You have a strong understanding of the material! 👏';
+            } else if (percentage >= 70) {
+                motivationalMessage = 'Good work! With a bit more practice, you\'ll be an expert! 👍';
+            } else if (percentage >= 60) {
+                motivationalMessage = 'Not bad! Keep studying and you\'ll improve! 📚';
+            } else {
+                motivationalMessage = 'Keep trying! Review the material and try again! 💪';
+            }
+            
+            message.textContent = motivationalMessage;
+            
+            // Render result questions
+            resultQuestions.innerHTML = '';
+            currentQuestions.forEach((question, index) => {
+                const resultQuestion = document.createElement('div');
+                resultQuestion.className = 'result-question';
+                
+                // Highlight keywords in the question
+                let questionText = question.question;
+                question.keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    questionText = questionText.replace(regex, `<span class="keyword">${keyword}</span>`);
+                });
+                
+                // Determine answer classes
+                const isCorrect = userAnswers[index] === question.correct_answer;
+                const userAnswerClass = isCorrect ? 'correct-answer' : 'wrong-answer';
+                
+                // Find the full text of the user's answer
+                let userAnswerText = '';
+                if (userAnswers[index]) {
+                    const userChoice = question.choices.find(choice => choice.charAt(0) === userAnswers[index]);
+                    userAnswerText = userChoice || '';
+                }
+                
+                // Find the full text of the correct answer
+                const correctChoice = question.choices.find(choice => choice.charAt(0) === question.correct_answer);
+                const correctAnswerText = correctChoice || '';
+                
+                resultQuestion.innerHTML = `
+                    <h3>Question ${index + 1}</h3>
+                    <p>${questionText}</p>
+                    <div class="${userAnswerClass}">
+                        Your Answer: ${userAnswerText || 'Not answered'}
+                    </div>
+                    ${!isCorrect ? `<div class="correct-answer">Correct Answer: ${correctAnswerText}</div>` : ''}
+                    <div class="explanation">${question.explanation}</div>
+                `;
+                
+                resultQuestions.appendChild(resultQuestion);
+            });
+            
+            // Render buttons
+            fixedButtons.innerHTML = `
+                <button class="btn btn-primary" onclick="retakeExam()">🔁 Retake Exam</button>
+                <button class="btn btn-secondary" onclick="backToHome()">🏠 Back to Main Menu</button>
+            `;
+        }
+
+        // Retake the current exam
+        function retakeExam() {
+            startExam(currentLecture);
+        }
+
+        // Go back to the home page
+        function backToHome() {
+            clearInterval(timerInterval);
+            showPage('homePage');
+        }
+
+        // Show a specific page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
